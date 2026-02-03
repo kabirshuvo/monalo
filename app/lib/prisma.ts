@@ -1,4 +1,5 @@
-import { PrismaClient } from "../generated/prisma/client";
+// Server-only Prisma client. Do not import this file into client components.
+import { PrismaClient } from "../../generated/prisma/client";
 
 const isProduction = process.env.NODE_ENV === "production";
 
