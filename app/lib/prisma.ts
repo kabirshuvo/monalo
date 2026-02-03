@@ -11,7 +11,6 @@ declare global {
 const prismaClient = () => {
   if (isProduction && process.env.PRISMA_ACCELERATE_URL) {
     return new PrismaClient({
-      // @ts-expect-error Prisma Accelerate option may not be typed in all versions.
       accelerateUrl: process.env.PRISMA_ACCELERATE_URL,
     });
   }
