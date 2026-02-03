@@ -5,7 +5,7 @@ import prisma from "app/lib/prisma";
 export const runtime = "nodejs";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "", {
-  apiVersion: "2022-11-15",
+  apiVersion: "2024-06-20",
 });
 
 export const POST = async (req: Request) => {
