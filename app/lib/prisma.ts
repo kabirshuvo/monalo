@@ -1,5 +1,8 @@
 // Server-only Prisma client. Do not import this file into client components.
 import { PrismaClient } from "../../generated/prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { neonConfig } from "@neondatabase/serverless";
+import ws from "ws";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -9,23 +12,25 @@ declare global {
 }
 
 const prismaClient = () => {
-  const databaseUrl = process.env.DATABASE_URL ?? process.env.NEON_DATABASE_URL;
-  const options = {} as {
-    datasources?: { db?: { url: string } };
-    accelerateUrl?: string;
-  };
-
   if (isProduction && process.env.PRISMA_ACCELERATE_URL) {
-    options.accelerateUrl = process.env.PRISMA_ACCELERATE_URL;
+    return new PrismaClient({
+      accelerateUrl: process.env.PRISMA_ACCELERATE_URL,
+    });
   }
 
-  if (databaseUrl) {
-    options.datasources = { db: { url: databaseUrl } };
+  const connectionString =
+    process.env.NEON_DATABASE_URL ?? process.env.DATABASE_URL;
+
+  if (!connectionString) {
+    throw new Error(
+      "NEON_DATABASE_URL (or DATABASE_URL) is required for Prisma client initialization."
+    );
   }
 
-  return Object.keys(options).length > 0
-    ? new PrismaClient(options as never)
-    : new PrismaClient();
+  neonConfig.webSocketConstructor = ws;
+  const adapter = new PrismaNeon({ connectionString });
+
+  return new PrismaClient({ adapter });
 };
 
 const prisma = global.prisma ?? prismaClient();
