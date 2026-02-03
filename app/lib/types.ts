@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../generated/prisma/client";
 
 // Centralized Prisma payload helpers for shared UI types.
 export type EntitlementWithProduct = Prisma.EntitlementGetPayload<{
