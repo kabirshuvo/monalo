@@ -2,6 +2,22 @@ import Link from "next/link";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "app/api/auth/[...nextauth]/route";
 import prisma from "app/lib/prisma";
+import { Prisma } from "../../generated/prisma/client";
+import {
+  formatCurrency,
+  formatDateISO,
+  formatDateTimeISO,
+} from "app/lib/format";
+
+type EntitlementWithProduct = Prisma.EntitlementGetPayload<{
+  include: { product: true };
+}>;
+type OrderWithItemsAndProducts = Prisma.OrderGetPayload<{
+  include: { items: { include: { product: true } } };
+}>;
+type UserPointsSelect = Prisma.UserGetPayload<{
+  select: { points: true; email: true; name: true };
+}>;
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -27,22 +43,27 @@ export default async function DashboardPage() {
 
   const userId = session.user.id;
 
-  const [entitlements, orders, user] = await Promise.all([
-    prisma.entitlement.findMany({
-      where: { userId },
-      include: { product: true },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.order.findMany({
-      where: { userId },
-      orderBy: { createdAt: "desc" },
-      include: { items: { include: { product: true } } },
-    }),
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: { points: true, email: true, name: true },
-    }),
-  ]);
+  const [entitlements, orders, user] =
+    (await Promise.all([
+      prisma.entitlement.findMany({
+        where: { userId },
+        include: { product: true },
+        orderBy: { createdAt: "desc" },
+      }) as Promise<EntitlementWithProduct[]>,
+      prisma.order.findMany({
+        where: { userId },
+        include: { items: { include: { product: true } } },
+        orderBy: { createdAt: "desc" },
+      }) as Promise<OrderWithItemsAndProducts[]>,
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { points: true, email: true, name: true },
+      }) as Promise<UserPointsSelect>,
+    ])) as [
+      EntitlementWithProduct[],
+      OrderWithItemsAndProducts[],
+      UserPointsSelect,
+    ];
 
   const displayName = user?.name ?? user?.email ?? "there";
 
@@ -63,16 +84,22 @@ export default async function DashboardPage() {
           </p>
         ) : (
           <ul className="mt-4 divide-y divide-slate-200">
-            {entitlements.map((entitlement) => (
-              <li key={entitlement.id} className="py-4">
-                <p className="text-sm font-semibold text-slate-900">
-                  {entitlement.product.name}
-                </p>
-                <p className="text-xs text-slate-500">
-                  Granted {entitlement.createdAt.toLocaleDateString()}
-                </p>
-              </li>
-            ))}
+            {entitlements.map((entitlement) => {
+              const entitlementDate =
+                (entitlement as { grantedAt?: Date | string | null }).grantedAt ??
+                entitlement.createdAt;
+
+              return (
+                <li key={entitlement.id} className="py-4">
+                  <p className="text-sm font-semibold text-slate-900">
+                    {entitlement.product?.name ?? "Untitled"}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Granted {formatDateISO(entitlementDate)}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -93,24 +120,22 @@ export default async function DashboardPage() {
                       Order {order.id.slice(0, 8)}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {order.createdAt.toLocaleString()}
+                      {formatDateTimeISO(order.createdAt)}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-medium text-slate-900">
-                      {new Intl.NumberFormat("en-US", {
-                        style: "currency",
-                        currency: order.currency.toUpperCase(),
-                      }).format(order.totalCents / 100)}
+                      {formatCurrency(order.totalCents, order.currency)}
                     </p>
                     <p className="text-xs text-slate-500">{order.status}</p>
                   </div>
                 </div>
                 <ul className="mt-3 space-y-2 text-sm text-slate-700">
-                  {order.items.map((item) => (
+                  {order.items.map(
+                    (item: OrderWithItemsAndProducts["items"][number]) => (
                     <li key={item.id} className="flex justify-between">
-                      <span>{item.product.name}</span>
-                      <span>x{item.quantity}</span>
+                      <span>{item.product?.name ?? "Item"}</span>
+                      <span>x{item.quantity ?? 1}</span>
                     </li>
                   ))}
                 </ul>
