@@ -1,5 +1,3 @@
-import type { Config } from "tailwindcss";
-
 const config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
@@ -10,6 +8,6 @@ const config = {
     extend: {},
   },
   plugins: [],
-} satisfies Config;
+};
 
 export default config;
