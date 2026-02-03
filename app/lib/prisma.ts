@@ -9,13 +9,20 @@ declare global {
 }
 
 const prismaClient = () => {
+  const databaseUrl = process.env.DATABASE_URL ?? process.env.NEON_DATABASE_URL;
+  const options: Record<string, unknown> = {};
+
   if (isProduction && process.env.PRISMA_ACCELERATE_URL) {
-    return new PrismaClient({
-      accelerateUrl: process.env.PRISMA_ACCELERATE_URL,
-    });
+    options.accelerateUrl = process.env.PRISMA_ACCELERATE_URL;
   }
 
-  return new PrismaClient();
+  if (databaseUrl) {
+    options.datasources = { db: { url: databaseUrl } };
+  }
+
+  return Object.keys(options).length > 0
+    ? new PrismaClient(options)
+    : new PrismaClient();
 };
 
 const prisma = global.prisma ?? prismaClient();
