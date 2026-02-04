@@ -22,11 +22,17 @@ const getSummary = (content: string | null) => {
 };
 
 export default async function BlogPage() {
-  const posts = await prisma.blogPost.findMany({
-    where: { published: true },
-    orderBy: { createdAt: "desc" },
-    take: 8,
-  });
+  let posts: Array<{ title: string; slug: string; content: string | null }> = [];
+
+  try {
+    posts = await prisma.blogPost.findMany({
+      where: { published: true },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    });
+  } catch {
+    posts = [];
+  }
 
   const fallbackPosts = [
     {
