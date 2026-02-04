@@ -1,13 +1,19 @@
 import Link from "next/link";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import Navbar from "../../components/Navbar";
+import Footer from "../../components/Footer";
+
+const featuredItems = [
+  "Featured item placeholder",
+  "Featured item placeholder",
+  "Featured item placeholder"
+];
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-16">
-        <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 text-center">
+        <header className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 text-center">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
             Learn to make beautiful things
           </h1>
@@ -29,7 +35,7 @@ export default function LandingPage() {
               Shop Kits
             </Link>
           </div>
-        </section>
+        </header>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
           <div className="flex items-center justify-between gap-4">
@@ -44,14 +50,13 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {/* fetch featured products server-side here */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((item) => (
+            {featuredItems.map((label, index) => (
               <div
-                key={item}
+                key={`${label}-${index}`}
                 className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-500"
               >
-                Featured item placeholder
+                {label}
               </div>
             ))}
           </div>
