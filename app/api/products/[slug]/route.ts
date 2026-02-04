@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 export async function GET(
-  _req: Request,
-  { params }: { params: { slug: string } }
+  _req: NextRequest,
+  context: { params: Promise<{ slug: string }> }
 ) {
-  return NextResponse.json({ ok: true, slug: params.slug });
+  const { slug } = await context.params;
+  return NextResponse.json({ ok: true, slug });
 }
