@@ -3,7 +3,6 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "app/api/auth/[...nextauth]/route";
-import prisma from "app/lib/prisma";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
@@ -26,55 +25,93 @@ export default async function HomePage() {
   }
 
   const name = session.user?.name ?? "there";
-  const recent = await prisma.product.findMany({
-    take: 6,
-    orderBy: { createdAt: "desc" },
-  });
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar />
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-16">
-        <section className="space-y-2">
-          <h1 className="text-3xl font-semibold">Welcome back, {name}</h1>
-          <p className="text-sm text-slate-600">
-            Here are some fresh picks to keep your momentum going.
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-16">
+        <section className="space-y-4">
+          <p className="text-sm uppercase tracking-[0.2em] text-slate-500">
+            Welcome back, {name}
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-light">
+            Learning that feels calm and kind.
+          </h1>
+          <p className="max-w-2xl text-lg text-slate-600">
+            MonAlo is a gentle learning space for children, with clear guidance
+            for guardians who want safe, steady progress.
           </p>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold">For guardians</h2>
+          <p className="max-w-3xl text-slate-600">
+            Every course is designed to feel safe, clear, and age-appropriate.
+            You can explore learning paths without pressure or confusing choices.
+          </p>
+        </section>
+
+        <section className="space-y-6">
           <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-semibold">Recommended for you</h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Based on recent activity and new releases.
-              </p>
-            </div>
-            <Link href="/courses" className="text-sm font-medium text-slate-900">
-              Explore all
+            <h2 className="text-2xl font-semibold">Featured learning areas</h2>
+            <Link href="/courses" className="text-sm font-medium text-slate-700">
+              Explore Learning
             </Link>
           </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recent.map((product) => (
-              <div
-                key={product.id}
-                className="rounded-xl border border-slate-200 p-5"
-              >
-                <p className="text-base font-semibold text-slate-900">
-                  {product.name}
-                </p>
-                <p className="mt-2 text-sm text-slate-600">
-                  {product.description ?? "A curated course to level up your craft."}
-                </p>
-                <Link
-                  href={`/shop/${product.slug}`}
-                  className="mt-4 inline-flex text-sm font-medium text-slate-900"
-                >
-                  View details
-                </Link>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                title: "Creative exploration",
+                description: "Open-ended projects that encourage curiosity.",
+              },
+              {
+                title: "Story & expression",
+                description: "Gentle prompts to build confidence in sharing.",
+              },
+              {
+                title: "Hands-on making",
+                description: "Simple materials and calm, guided steps.",
+              },
+            ].map((item) => (
+              <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-5">
+                <h3 className="text-base font-semibold text-slate-900">{item.title}</h3>
+                <p className="mt-2 text-sm text-slate-600">{item.description}</p>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold">Art & crafts support learning</h2>
+          <p className="max-w-3xl text-slate-600">
+            Our small shop exists to sustain the platform. Every piece is calm,
+            handmade, and secondary to children’s learning.
+          </p>
+          <Link href="/shop" className="text-sm font-medium text-slate-700">
+            Visit the shop
+          </Link>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold">Stories & blog</h2>
+          <p className="max-w-3xl text-slate-600">
+            Thoughtful stories for guardians and learners — written slowly, with
+            space for reflection.
+          </p>
+          <Link href="/blog" className="text-sm font-medium text-slate-700">
+            Read the blog
+          </Link>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+          <h2 className="text-2xl font-semibold">Explore learning with care.</h2>
+          <div className="mt-4">
+            <Link
+              href="/courses"
+              className="inline-flex items-center justify-center rounded-md bg-purple-600 px-6 py-3 text-sm font-medium text-white hover:bg-purple-700"
+            >
+              Explore Learning
+            </Link>
           </div>
         </section>
       </main>
