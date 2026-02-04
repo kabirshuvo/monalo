@@ -8,10 +8,112 @@ type PageProps = {
   params: { slug: string };
 };
 
+const fallbackProducts = [
+  {
+    slug: "quiet-clay-bowl",
+    name: "Quiet clay bowl",
+    priceCents: 3200,
+    currency: "usd",
+    description:
+      "Hand-formed with soft glazing, made in small batches for calm spaces.",
+    metadata: {
+      maker: "MonAlo studio",
+      materials: "Clay, soft glaze",
+      origin: "Handmade in small batches",
+      size: "Small, display-friendly",
+    },
+  },
+  {
+    slug: "story-stitch-pouch",
+    name: "Story stitch pouch",
+    priceCents: 2400,
+    currency: "usd",
+    description:
+      "Simple stitching inspired by family stories and cultural patterns.",
+    metadata: {
+      maker: "MonAlo studio",
+      materials: "Cotton, soft thread",
+      origin: "Hand-stitched with care",
+      size: "Pocket-sized",
+    },
+  },
+  {
+    slug: "ink-leaf-print",
+    name: "Ink & leaf print",
+    priceCents: 1800,
+    currency: "usd",
+    description: "Nature-based print for quiet, reflective corners.",
+    metadata: {
+      maker: "MonAlo studio",
+      materials: "Paper, natural ink",
+      origin: "Printed in small runs",
+      size: "A5",
+    },
+  },
+  {
+    slug: "woven-mini-mat",
+    name: "Woven mini mat",
+    priceCents: 2800,
+    currency: "usd",
+    description: "Warm textures with gentle colors for daily rituals.",
+    metadata: {
+      maker: "MonAlo studio",
+      materials: "Natural fibers",
+      origin: "Woven by hand",
+      size: "Small tabletop",
+    },
+  },
+  {
+    slug: "paper-collage-set",
+    name: "Paper collage set",
+    priceCents: 2200,
+    currency: "usd",
+    description: "Recycled paper pieces for calm, mindful making.",
+    metadata: {
+      maker: "MonAlo studio",
+      materials: "Recycled paper, soft pigments",
+      origin: "Prepared with care",
+      size: "Set of small pieces",
+    },
+  },
+  {
+    slug: "hand-painted-tile",
+    name: "Hand-painted tile",
+    priceCents: 3000,
+    currency: "usd",
+    description: "A small piece of culture and care for learning spaces.",
+    metadata: {
+      maker: "MonAlo studio",
+      materials: "Ceramic, gentle pigments",
+      origin: "Painted by hand",
+      size: "Small display tile",
+    },
+  },
+];
+
 export default async function ProductDetailPage({ params }: PageProps) {
-  const product = await prisma.product.findUnique({
-    where: { slug: params.slug },
-  });
+  let product = null as
+    | {
+        name: string;
+        slug: string;
+        description: string | null;
+        priceCents: number;
+        currency: string;
+        metadata: unknown;
+      }
+    | null;
+
+  try {
+    product = await prisma.product.findUnique({
+      where: { slug: params.slug },
+    });
+  } catch {
+    product = null;
+  }
+
+  if (!product) {
+    product = fallbackProducts.find((item) => item.slug === params.slug) ?? null;
+  }
 
   const metadata = (product?.metadata ?? {}) as Record<string, string>;
   const title = product?.name ?? "Artwork details";

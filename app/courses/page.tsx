@@ -49,24 +49,28 @@ export default function CoursesPage() {
                 age: "Ages 4–6",
                 description: "Children explore how colors express feelings.",
                 outcome: "Builds emotional expression through art.",
+                slug: "color-and-feeling",
               },
               {
                 title: "Story-making",
                 age: "Ages 7–9",
                 description: "Simple storytelling with drawing and collage.",
                 outcome: "Strengthens confidence in sharing ideas.",
+                slug: "story-making",
               },
               {
                 title: "Quiet craft studio",
                 age: "Ages 10–12",
                 description: "Slow, mindful projects with thoughtful steps.",
                 outcome: "Develops focus and steady problem-solving.",
+                slug: "quiet-craft-studio",
               },
               {
                 title: "Patterns from nature",
                 age: "Ages 7–9",
                 description: "Discover patterns and build creative routines.",
                 outcome: "Encourages observation and curiosity.",
+                slug: "patterns-from-nature",
               },
             ].map((course) => (
               <div key={course.title} className="rounded-xl border border-slate-200 bg-white p-6">
@@ -81,7 +85,7 @@ export default function CoursesPage() {
                   Learning outcome: {course.outcome}
                 </p>
                 <Link
-                  href="/courses"
+                  href={`/courses/${course.slug}`}
                   className="mt-4 inline-flex text-sm font-medium text-slate-700"
                 >
                   View Course
