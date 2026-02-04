@@ -63,7 +63,7 @@ export default async function DashboardPage() {
       }) as Promise<OrderWithItemsAndProducts[]>,
       prisma.user.findUnique({
         where: { id: userId },
-        select: { points: true, email: true, name: true },
+        select: { points: true, email: true, name: true, role: true },
       }) as Promise<UserPointsSelect>,
     ])) as [
       EntitlementWithProduct[],
