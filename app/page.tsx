@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "app/api/auth/[...nextauth]/route";
-import LandingPage from "./landing/page";
+import LandingPage from "./(public)/landing/page";
 import HomePage from "./home/page";
 
 // Render Landing for guests and Home for signed-in users.
