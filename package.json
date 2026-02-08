@@ -35,6 +35,7 @@
     "stripe": "^16.4.0",
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
+    "tw-animate-css": "^1.2.5",
     "ws": "^8.19.0"
   },
   "devDependencies": {
