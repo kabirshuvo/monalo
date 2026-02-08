@@ -14,7 +14,11 @@
     "esModuleInterop": true,
     "jsx": "react-jsx",
     "baseUrl": ".",
-    "paths": {},
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
     "allowJs": true,
     "noEmit": true,
     "incremental": true,
