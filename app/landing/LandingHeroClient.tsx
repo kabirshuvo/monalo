@@ -10,17 +10,17 @@ export default function LandingHeroClient() {
   const isAuthenticated = status === 'authenticated'
   const router = useRouter()
 
-  const welcome = React.useMemo(() => {
+  const [welcome] = React.useState(() => {
     try {
       if (!Array.isArray(welcomeMessages) || welcomeMessages.length === 0) return null
       return welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)]
     } catch {
       return null
     }
-  }, [])
+  })
 
   const getDashboardPath = () => {
-    const role = (session as any)?.user?.role
+    const role = session?.user?.role
     if (!role) return '/dashboard'
     return `/dashboard/${(role as string).toLowerCase()}`
   }

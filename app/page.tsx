@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import LandingHeaderClient from './landing/LandingHeaderClient'
 import LandingHeroClient from './landing/LandingHeroClient'
 
