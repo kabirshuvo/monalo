@@ -14,15 +14,16 @@ export default function LandingHeroClient() {
     try {
       if (!Array.isArray(welcomeMessages) || welcomeMessages.length === 0) return null
       return welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)]
-    } catch {
+    } catch (error) {
+      console.error('Failed to load welcome messages:', error)
       return null
     }
   })
 
   const getDashboardPath = () => {
     const role = session?.user?.role
-    if (!role) return '/dashboard'
-    return `/dashboard/${(role as string).toLowerCase()}`
+    if (!role || typeof role !== 'string') return '/dashboard'
+    return `/dashboard/${role.toLowerCase()}`
   }
 
   if (isAuthenticated) {
