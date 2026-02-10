@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import React from 'react'
 import welcomeMessages from '../../welcomeMessages.json'
 import Link from 'next/link'
@@ -9,26 +9,20 @@ export default function LandingHeroClient() {
   const { data: session, status } = useSession()
   const isAuthenticated = status === 'authenticated'
   const router = useRouter()
-  const [mounted, setMounted] = React.useState(false)
 
-  const [welcome] = React.useState(() => {
+  const welcome = React.useMemo(() => {
     try {
       if (!Array.isArray(welcomeMessages) || welcomeMessages.length === 0) return null
       return welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)]
-    } catch (error) {
-      console.error('Failed to load welcome messages:', error)
+    } catch {
       return null
     }
-  })
-
-  React.useEffect(() => {
-    setMounted(true)
   }, [])
 
   const getDashboardPath = () => {
-    const role = session?.user?.role
-    if (!role || typeof role !== 'string') return '/dashboard'
-    return `/dashboard/${role.toLowerCase()}`
+    const role = (session as any)?.user?.role
+    if (!role) return '/dashboard'
+    return `/dashboard/${(role as string).toLowerCase()}`
   }
 
   if (isAuthenticated) {
@@ -58,7 +52,7 @@ export default function LandingHeroClient() {
         <p className="text-xl sm:text-2xl text-gray-600 leading-relaxed font-normal max-w-2xl mx-auto">
           MonAlo is a quiet digital space for learning, craft, and thoughtful work — built to feel human, not hurried.
         </p>
-        {mounted && welcome && (
+        {welcome && (
           <p className="mt-4 text-md text-gray-700 italic max-w-2xl mx-auto">{welcome}</p>
         )}
       </div>
