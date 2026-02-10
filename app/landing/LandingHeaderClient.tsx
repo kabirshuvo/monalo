@@ -1,6 +1,8 @@
 "use client"
-import React from 'react'
+//LandingHeaderClient.tsx 
+import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useSession, signOut } from 'next-auth/react'
 import { usePathname } from 'next/navigation'
 
 export default function LandingHeaderClient() {
@@ -22,6 +24,6 @@ export default function LandingHeaderClient() {
     )
   }
 
-  // For other pages, can add authenticated header logic here
+  // For other pages - can add authenticated header logic here
   return null
 }
