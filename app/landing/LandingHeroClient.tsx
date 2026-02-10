@@ -22,7 +22,7 @@ export default function LandingHeroClient() {
   const getDashboardPath = () => {
     const role = session?.user?.role
     if (!role) return '/dashboard'
-    return `/dashboard/${(role as string).toLowerCase()}`
+    return `/dashboard/${role.toLowerCase()}`
   }
 
   if (isAuthenticated) {
