@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "app/lib/prisma";
 import { requireAdmin } from "app/lib/auth";
@@ -13,11 +13,13 @@ const productUpdateSchema = z.object({
 });
 
 export async function PATCH(
-  req: Request,
-  { params }: { params: { productId: string } }
+  req: NextRequest,
+  context: { params: Promise<{ productId: string }> }
 ) {
   try {
     await requireAdmin();
+
+    const { productId } = await context.params;
 
     const body = await req.json();
     const parsed = productUpdateSchema.safeParse({
@@ -72,7 +74,7 @@ export async function PATCH(
     }
 
     const product = await prisma.product.update({
-      where: { id: params.productId },
+      where: { id: productId },
       data: updateData,
     });
 

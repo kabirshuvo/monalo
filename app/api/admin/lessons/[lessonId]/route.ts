@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "app/lib/prisma";
 import { requireAdmin } from "app/lib/auth";
@@ -11,11 +11,13 @@ const lessonUpdateSchema = z.object({
 });
 
 export async function PATCH(
-  req: Request,
-  { params }: { params: { lessonId: string } }
+  req: NextRequest,
+  context: { params: Promise<{ lessonId: string }> }
 ) {
   try {
     await requireAdmin();
+
+    const { lessonId } = await context.params;
 
     const body = await req.json();
     const parsed = lessonUpdateSchema.safeParse({
@@ -34,7 +36,7 @@ export async function PATCH(
     }
 
     const lesson = await prisma.lesson.update({
-      where: { id: params.lessonId },
+      where: { id: lessonId },
       data: {
         title: parsed.data.title,
         slug: parsed.data.slug,
