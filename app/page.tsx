@@ -1,5 +1,3 @@
-import Link from 'next/link'
-import Button from '@/components/ui/button'
 import LandingHeaderClient from './landing/LandingHeaderClient'
 import LandingHeroClient from './landing/LandingHeroClient'
 
