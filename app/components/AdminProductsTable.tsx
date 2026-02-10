@@ -15,7 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-type ProductRow = {
+export type ProductRow = {
   id: string;
   name: string;
   slug: string;

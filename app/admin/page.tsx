@@ -4,7 +4,9 @@ import prisma from "app/lib/prisma";
 import AdminProductForm from "app/components/AdminProductForm";
 import AdminCourseForm from "app/components/AdminCourseForm";
 import AdminLessonForm from "app/components/AdminLessonForm";
-import AdminProductsTable from "app/components/AdminProductsTable";
+import AdminProductsTable, {
+  type ProductRow,
+} from "app/components/AdminProductsTable";
 import AdminCoursesTable from "app/components/AdminCoursesTable";
 import AdminLessonsTable from "app/components/AdminLessonsTable";
 import {
@@ -45,6 +47,23 @@ export default async function AdminPage() {
     }),
   ]);
 
+  const productRows: ProductRow[] = products.map((product) => {
+    const metadata =
+      product.metadata && typeof product.metadata === "object" && !Array.isArray(product.metadata)
+        ? (product.metadata as { published?: boolean })
+        : null;
+
+    return {
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      description: product.description ?? null,
+      priceCents: product.priceCents,
+      currency: product.currency,
+      metadata: metadata ? { published: Boolean(metadata.published) } : null,
+    };
+  });
+
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
       <header className="space-y-2">
@@ -74,7 +93,7 @@ export default async function AdminPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <AdminProductsTable products={products} />
+          <AdminProductsTable products={productRows} />
         </CardContent>
       </Card>
 
