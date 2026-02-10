@@ -4,23 +4,24 @@ import welcomeMessages from '../../welcomeMessages.json'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import type { Session } from 'next-auth'
 
 export default function LandingHeroClient() {
   const { data: session, status } = useSession()
   const isAuthenticated = status === 'authenticated'
   const router = useRouter()
 
-  const welcome = React.useMemo(() => {
+  const [welcome] = React.useState(() => {
     try {
       if (!Array.isArray(welcomeMessages) || welcomeMessages.length === 0) return null
       return welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)]
     } catch {
       return null
     }
-  }, [])
+  })
 
   const getDashboardPath = () => {
-    const role = (session as any)?.user?.role
+    const role = (session as Session | null)?.user?.role
     if (!role) return '/dashboard'
     return `/dashboard/${(role as string).toLowerCase()}`
   }
