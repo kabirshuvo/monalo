@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import React from 'react'
 import welcomeMessages from '../../welcomeMessages.json'
 import Link from 'next/link'
