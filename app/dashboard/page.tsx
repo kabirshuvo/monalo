@@ -2,8 +2,8 @@ import Link from "next/link";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "app/api/auth/[...nextauth]/route";
 import prisma from "app/lib/prisma";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { Prisma } from "../../generated/prisma/client";
 import {
   formatCurrency,

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "app/api/auth/[...nextauth]/route";
 import prisma from "app/lib/prisma";
-import Navbar from "app/components/Navbar";
-import Footer from "app/components/Footer";
-import LessonCompletionButton from "app/components/LessonCompletionButton";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import LessonCompletionButton from "@/components/LessonCompletionButton";
 import {
   Card,
   CardContent,

@@ -1,14 +1,14 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "app/api/auth/[...nextauth]/route";
 import prisma from "app/lib/prisma";
-import AdminProductForm from "app/components/AdminProductForm";
-import AdminCourseForm from "app/components/AdminCourseForm";
-import AdminLessonForm from "app/components/AdminLessonForm";
+import AdminProductForm from "@/components/AdminProductForm";
+import AdminCourseForm from "@/components/AdminCourseForm";
+import AdminLessonForm from "@/components/AdminLessonForm";
 import AdminProductsTable, {
   type ProductRow,
-} from "app/components/AdminProductsTable";
-import AdminCoursesTable from "app/components/AdminCoursesTable";
-import AdminLessonsTable from "app/components/AdminLessonsTable";
+} from "@/components/AdminProductsTable";
+import AdminCoursesTable from "@/components/AdminCoursesTable";
+import AdminLessonsTable from "@/components/AdminLessonsTable";
 import {
   Card,
   CardContent,

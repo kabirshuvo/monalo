@@ -3,9 +3,9 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "app/api/auth/[...nextauth]/route";
 import prisma from "app/lib/prisma";
 import { formatCurrency } from "app/lib/format";
-import Navbar from "../../components/Navbar";
-import Footer from "../../components/Footer";
-import PurchaseButton from "../../components/PurchaseButton";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import PurchaseButton from "@/components/PurchaseButton";
 import {
   Card,
   CardContent,
