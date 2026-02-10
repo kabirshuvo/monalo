@@ -170,6 +170,36 @@ exports.Prisma.ProductScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.CourseScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  title: 'title',
+  slug: 'slug',
+  summary: 'summary',
+  outcome: 'outcome',
+  ageRange: 'ageRange',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LessonScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  title: 'title',
+  slug: 'slug',
+  content: 'content',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LessonCompletionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  lessonId: 'lessonId',
+  completedAt: 'completedAt'
+};
+
 exports.Prisma.OrderScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -261,6 +291,9 @@ exports.Prisma.ModelName = {
   Session: 'Session',
   VerificationToken: 'VerificationToken',
   Product: 'Product',
+  Course: 'Course',
+  Lesson: 'Lesson',
+  LessonCompletion: 'LessonCompletion',
   Order: 'Order',
   OrderItem: 'OrderItem',
   Entitlement: 'Entitlement',

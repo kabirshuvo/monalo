@@ -37,6 +37,7 @@ model User {
   entitlements Entitlement[]
   userPoints   UserPoint[]
   blogPosts    BlogPost[]
+  lessonCompletions LessonCompletion[]
 }
 
 /// NextAuth account linkage.
@@ -93,6 +94,56 @@ model Product {
   orderItems   OrderItem[]
   entitlements Entitlement[]
   blogPosts    BlogPost[]
+  course       Course?
+}
+
+/// Course content tied to a product purchase.
+model Course {
+  id        String   @id @default(cuid())
+  productId String   @unique
+  title     String
+  slug      String   @unique
+  summary   String?
+  outcome   String?
+  ageRange  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+}
+
+/// Individual lesson within a course.
+model Lesson {
+  id        String   @id @default(cuid())
+  courseId  String
+  title     String
+  slug      String
+  content   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course      Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  completions LessonCompletion[]
+
+  @@unique([courseId, slug])
+  @@index([courseId])
+}
+
+/// Tracks when a user completes a lesson.
+model LessonCompletion {
+  id          String   @id @default(cuid())
+  userId      String
+  lessonId    String
+  completedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
 }
 
 /// Customer order.

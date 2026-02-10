@@ -56,48 +56,70 @@ export const POST = async (req: Request) => {
       const totalCents = product.priceCents;
 
       await prisma.$transaction(async (tx) => {
-        const order = await tx.order.create({
-          data: {
-            userId,
-            totalCents,
-            currency: product.currency,
-            stripeId: session.id,
-            status: "PAID",
-          },
+        const existingOrder = await tx.order.findFirst({
+          where: { stripeId: session.id },
         });
 
-        await tx.orderItem.create({
-          data: {
-            orderId: order.id,
-            productId: product.id,
-            quantity: 1,
-            unitPriceCents: product.priceCents,
-            totalCents: product.priceCents,
-          },
-        });
-
-        await tx.entitlement.create({
-          data: {
-            userId,
-            productId: product.id,
-          },
-        });
-
-        await tx.userPoint.create({
-          data: {
-            userId,
-            points: Math.floor(product.priceCents / 100),
-            reason: "purchase",
-            metadata: { orderId: order.id, productId: product.id },
-          },
-        });
-
-        await tx.user.update({
-          where: { id: userId },
-          data: {
-            points: {
-              increment: Math.floor(product.priceCents / 100),
+        const order =
+          existingOrder ??
+          (await tx.order.create({
+            data: {
+              userId,
+              totalCents,
+              currency: product.currency,
+              stripeId: session.id,
+              status: "PAID",
             },
+          }));
+
+        if (!existingOrder) {
+          await tx.orderItem.create({
+            data: {
+              orderId: order.id,
+              productId: product.id,
+              quantity: 1,
+              unitPriceCents: product.priceCents,
+              totalCents: product.priceCents,
+            },
+          });
+
+          const earnedPoints = Math.floor(product.priceCents / 100);
+
+          await tx.userPoint.create({
+            data: {
+              userId,
+              points: earnedPoints,
+              reason: "purchase",
+              metadata: { orderId: order.id, productId: product.id },
+            },
+          });
+
+          await tx.user.update({
+            where: { id: userId },
+            data: {
+              points: {
+                increment: earnedPoints,
+              },
+            },
+          });
+        } else if (order.status !== "PAID") {
+          await tx.order.update({
+            where: { id: order.id },
+            data: { status: "PAID" },
+          });
+        }
+
+        await tx.entitlement.upsert({
+          where: {
+            userId_productId: {
+              userId,
+              productId: product.id,
+            },
+          },
+          update: {},
+          create: {
+            userId,
+            productId: product.id,
           },
         });
       });

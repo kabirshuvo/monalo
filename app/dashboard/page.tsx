@@ -71,6 +71,39 @@ export default async function DashboardPage() {
       UserPointsSelect,
     ];
 
+  const productIds = entitlements
+    .map((entitlement) => entitlement.productId)
+    .filter((id): id is string => Boolean(id));
+
+  const courses = productIds.length
+    ? await prisma.course.findMany({
+        where: { productId: { in: productIds } },
+        include: { lessons: { select: { id: true } } },
+      })
+    : [];
+
+  const lessonIds = courses.flatMap((course) =>
+    course.lessons.map((lesson) => lesson.id)
+  );
+
+  const completions = lessonIds.length
+    ? await prisma.lessonCompletion.findMany({
+        where: { userId, lessonId: { in: lessonIds } },
+      })
+    : [];
+
+  const completedSet = new Set(completions.map((completion) => completion.lessonId));
+  const progressByProduct = new Map(
+    courses.map((course) => {
+      const total = course.lessons.length;
+      const completed = course.lessons.filter((lesson) =>
+        completedSet.has(lesson.id)
+      ).length;
+
+      return [course.productId, { total, completed }];
+    })
+  );
+
   const displayName = user?.name ?? user?.email ?? "there";
   const roleLabel = user?.role === "ADMIN" ? "Admin" : "Guardian";
 
@@ -116,14 +149,33 @@ export default async function DashboardPage() {
                   (entitlement as { grantedAt?: Date | string | null }).grantedAt ??
                   entitlement.createdAt;
 
+                const progress = progressByProduct.get(entitlement.productId);
+                const progressLabel = progress
+                  ? `${progress.completed}/${progress.total} lessons completed`
+                  : "Lessons coming soon";
+                const courseSlug = entitlement.product?.slug;
+
                 return (
                   <li key={entitlement.id} className="py-4">
-                    <p className="text-sm font-semibold text-slate-900">
-                      {entitlement.product?.name ?? "Untitled"}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Added {formatDateISO(entitlementDate)}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {entitlement.product?.name ?? "Untitled"}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Added {formatDateISO(entitlementDate)}
+                        </p>
+                        <p className="text-xs text-slate-600">{progressLabel}</p>
+                      </div>
+                      {courseSlug && (
+                        <Link
+                          href={`/courses/${courseSlug}/lessons`}
+                          className="text-xs font-medium text-slate-700"
+                        >
+                          Start lessons
+                        </Link>
+                      )}
+                    </div>
                   </li>
                 );
               })}

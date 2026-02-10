@@ -2,6 +2,18 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "app/api/auth/[...nextauth]/route";
 import prisma from "app/lib/prisma";
 import AdminProductForm from "app/components/AdminProductForm";
+import AdminCourseForm from "app/components/AdminCourseForm";
+import AdminLessonForm from "app/components/AdminLessonForm";
+import AdminProductsTable from "app/components/AdminProductsTable";
+import AdminCoursesTable from "app/components/AdminCoursesTable";
+import AdminLessonsTable from "app/components/AdminLessonsTable";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default async function AdminPage() {
   const session = await getServerSession(authOptions);
@@ -19,55 +31,100 @@ export default async function AdminPage() {
     );
   }
 
-  const products = await prisma.product.findMany({
-    orderBy: { createdAt: "desc" },
-  });
+  const [products, courses, lessons] = await Promise.all([
+    prisma.product.findMany({
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.course.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { product: true },
+    }),
+    prisma.lesson.findMany({
+      orderBy: [{ courseId: "asc" }, { sortOrder: "asc" }],
+      include: { course: true },
+    }),
+  ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold">Admin — Products</h1>
+        <h1 className="text-3xl font-semibold">Admin</h1>
         <p className="text-sm text-slate-600">
-          Create and manage products available for checkout.
+          Create and manage products, courses, and lessons.
         </p>
       </header>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-medium">Create a product</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Use the form below to add a new product to the catalog.
-        </p>
-        <div className="mt-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Create a product</CardTitle>
+          <CardDescription>
+            Add a new product to the catalog so guardians can enroll.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
           <AdminProductForm />
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-medium">Existing products</h2>
-        <ul className="mt-4 divide-y divide-slate-200">
-          {products.map((product) => (
-            <li key={product.id} className="py-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-base font-semibold text-slate-900">
-                    {product.name}
-                  </p>
-                  <p className="text-sm text-slate-600">/{product.slug}</p>
-                </div>
-                <div className="text-sm text-slate-600">
-                  {new Intl.NumberFormat("en-US", {
-                    style: "currency",
-                    currency: product.currency.toUpperCase(),
-                  }).format(product.priceCents / 100)}
-                </div>
-              </div>
-              <div className="mt-2 text-xs text-slate-500">
-                Published: {product.metadata ? "Yes" : "No"}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>Edit products</CardTitle>
+          <CardDescription>
+            Update pricing and publication status.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AdminProductsTable products={products} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Create a course</CardTitle>
+          <CardDescription>
+            Link each course to a product for access control.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AdminCourseForm products={products} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Edit courses</CardTitle>
+          <CardDescription>
+            Keep course summaries and outcomes clear for guardians.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AdminCoursesTable courses={courses} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Create lessons</CardTitle>
+          <CardDescription>
+            Add calm, step-by-step lessons for each course.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AdminLessonForm courses={courses} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Edit lessons</CardTitle>
+          <CardDescription>
+            Adjust lesson content and ordering.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AdminLessonsTable lessons={lessons} />
+        </CardContent>
+      </Card>
     </main>
   );
 }

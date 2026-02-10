@@ -1,12 +1,35 @@
 "use client";
 
-import { Dialog, Transition } from "@headlessui/react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Fragment, useMemo, useState } from "react";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
 
 type Status = "idle" | "loading" | "success" | "error";
 
-const initialState = {
+type FormState = {
+  title: string;
+  slug: string;
+  description: string;
+  price: string;
+  currency: string;
+  published: boolean;
+};
+
+const productSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  slug: z.string().min(1, "Slug is required"),
+  description: z.string().optional(),
+  price: z.number().positive("Price must be greater than 0"),
+  currency: z.string().min(1, "Currency is required"),
+  published: z.boolean(),
+});
+
+const initialState: FormState = {
   title: "",
   slug: "",
   description: "",
@@ -17,28 +40,24 @@ const initialState = {
 
 export default function AdminProductForm() {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-  const [form, setForm] = useState(initialState);
+  const [form, setForm] = useState<FormState>(initialState);
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const isValid = useMemo(() => {
+  const parsed = useMemo(() => {
     const priceNumber = Number.parseFloat(form.price);
-    return (
-      form.title.trim().length > 0 &&
-      form.slug.trim().length > 0 &&
-      !Number.isNaN(priceNumber) &&
-      priceNumber > 0
-    );
-  }, [form.price, form.slug, form.title]);
 
-  const closeModal = () => {
-    setIsOpen(false);
-  };
+    return productSchema.safeParse({
+      title: form.title.trim(),
+      slug: form.slug.trim(),
+      description: form.description.trim() || undefined,
+      price: Number.isNaN(priceNumber) ? 0 : priceNumber,
+      currency: form.currency.trim(),
+      published: form.published,
+    });
+  }, [form]);
 
-  const openModal = () => {
-    setIsOpen(true);
-    setStatus("idle");
-  };
+  const isValid = parsed.success;
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -54,27 +73,29 @@ export default function AdminProductForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
 
-    if (!isValid) {
+    if (!parsed.success) {
       setStatus("error");
+      setErrorMessage(parsed.error.issues[0]?.message ?? "Invalid form data");
       return;
     }
 
     setStatus("loading");
 
     try {
-      const priceCents = Math.round(Number.parseFloat(form.price) * 100);
+      const priceCents = Math.round(parsed.data.price * 100);
 
       const res = await fetch("/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: form.title,
-          slug: form.slug,
-          description: form.description,
+          title: parsed.data.title,
+          slug: parsed.data.slug,
+          description: parsed.data.description,
           priceCents,
-          currency: form.currency.toLowerCase(),
-          published: form.published,
+          currency: parsed.data.currency.toLowerCase(),
+          published: parsed.data.published,
         }),
       });
 
@@ -84,172 +105,98 @@ export default function AdminProductForm() {
 
       setStatus("success");
       setForm(initialState);
-      closeModal();
       router.refresh();
-    } catch {
+    } catch (error) {
+      console.error(error);
       setStatus("error");
+      setErrorMessage("Failed to save product");
     }
   };
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={openModal}
-        className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-      >
-        Create product
-      </button>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="product-title">Title</Label>
+          <Input
+            id="product-title"
+            name="title"
+            value={form.title}
+            onChange={handleChange}
+            placeholder="Course name"
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="product-slug">Slug</Label>
+          <Input
+            id="product-slug"
+            name="slug"
+            value={form.slug}
+            onChange={handleChange}
+            placeholder="intro-to-art"
+            required
+          />
+        </div>
+      </div>
 
-      <Transition appear show={isOpen} as={Fragment}>
-        <Dialog as="div" className="relative z-50" onClose={closeModal}>
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-200"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-150"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
+      <div className="space-y-2">
+        <Label htmlFor="product-description">Description</Label>
+        <Textarea
+          id="product-description"
+          name="description"
+          value={form.description}
+          onChange={handleChange}
+          placeholder="Short summary for guardians."
+        />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="space-y-2">
+          <Label htmlFor="product-price">Price</Label>
+          <Input
+            id="product-price"
+            name="price"
+            value={form.price}
+            onChange={handleChange}
+            placeholder="19.99"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="product-currency">Currency</Label>
+          <Select
+            id="product-currency"
+            name="currency"
+            value={form.currency}
+            onChange={handleChange}
           >
-            <div className="fixed inset-0 bg-slate-900/40" />
-          </Transition.Child>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+          </Select>
+        </div>
+        <div className="flex items-center gap-2 pt-7">
+          <input
+            id="product-published"
+            name="published"
+            type="checkbox"
+            checked={form.published}
+            onChange={handleChange}
+            className="h-4 w-4 rounded border-slate-300"
+          />
+          <Label htmlFor="product-published">Published</Label>
+        </div>
+      </div>
 
-          <div className="fixed inset-0 overflow-y-auto">
-            <div className="flex min-h-full items-center justify-center p-4 text-center">
-              <Transition.Child
-                as={Fragment}
-                enter="ease-out duration-200"
-                enterFrom="opacity-0 scale-95"
-                enterTo="opacity-100 scale-100"
-                leave="ease-in duration-150"
-                leaveFrom="opacity-100 scale-100"
-                leaveTo="opacity-0 scale-95"
-              >
-                <Dialog.Panel className="w-full max-w-lg transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
-                  <Dialog.Title className="text-lg font-semibold text-slate-900">
-                    Create product
-                  </Dialog.Title>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Add a new product to the catalog.
-                  </p>
+      {errorMessage && <p className="text-sm text-red-600">{errorMessage}</p>}
 
-                  <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <label className="space-y-1 text-sm">
-                        <span className="text-slate-700">Title</span>
-                        <input
-                          name="title"
-                          value={form.title}
-                          onChange={handleChange}
-                          className="w-full rounded-md border border-slate-200 px-3 py-2"
-                          placeholder="Course name"
-                          required
-                        />
-                      </label>
-
-                      <label className="space-y-1 text-sm">
-                        <span className="text-slate-700">Slug</span>
-                        <input
-                          name="slug"
-                          value={form.slug}
-                          onChange={handleChange}
-                          className="w-full rounded-md border border-slate-200 px-3 py-2"
-                          placeholder="intro-to-typescript"
-                          required
-                        />
-                      </label>
-                    </div>
-
-                    <label className="space-y-1 text-sm">
-                      <span className="text-slate-700">Description</span>
-                      <textarea
-                        name="description"
-                        value={form.description}
-                        onChange={handleChange}
-                        className="w-full rounded-md border border-slate-200 px-3 py-2"
-                        rows={3}
-                      />
-                    </label>
-
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <label className="space-y-1 text-sm">
-                        <span className="text-slate-700">Price</span>
-                        <input
-                          name="price"
-                          value={form.price}
-                          onChange={handleChange}
-                          className="w-full rounded-md border border-slate-200 px-3 py-2"
-                          placeholder="19.99"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          required
-                        />
-                      </label>
-
-                      <label className="space-y-1 text-sm">
-                        <span className="text-slate-700">Currency</span>
-                        <select
-                          name="currency"
-                          value={form.currency}
-                          onChange={handleChange}
-                          className="w-full rounded-md border border-slate-200 px-3 py-2"
-                        >
-                          <option value="USD">USD</option>
-                          <option value="EUR">EUR</option>
-                          <option value="GBP">GBP</option>
-                        </select>
-                      </label>
-
-                      <label className="flex items-center gap-2 text-sm text-slate-700">
-                        <input
-                          name="published"
-                          type="checkbox"
-                          checked={form.published}
-                          onChange={handleChange}
-                          className="h-4 w-4 rounded border-slate-300"
-                        />
-                        Published
-                      </label>
-                    </div>
-
-                    {!isValid && status !== "idle" && (
-                      <p className="text-sm text-red-600">
-                        Please fill in title, slug, and a valid price.
-                      </p>
-                    )}
-
-                    <div className="flex items-center justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={closeModal}
-                        className="rounded-md border border-slate-200 px-4 py-2 text-sm"
-                      >
-                        Cancel
-                      </button>
-                      <div className="flex items-center gap-3">
-                        {status === "error" && (
-                          <span className="text-sm text-red-600">
-                            Failed to save.
-                          </span>
-                        )}
-                        <button
-                          type="submit"
-                          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-                          disabled={status === "loading"}
-                        >
-                          {status === "loading" ? "Saving..." : "Save"}
-                        </button>
-                      </div>
-                    </div>
-                  </form>
-                </Dialog.Panel>
-              </Transition.Child>
-            </div>
-          </div>
-        </Dialog>
-      </Transition>
-    </div>
+      <Button type="submit" disabled={!isValid || status === "loading"}>
+        {status === "loading" ? "Saving..." : "Create product"}
+      </Button>
+    </form>
   );
 }
