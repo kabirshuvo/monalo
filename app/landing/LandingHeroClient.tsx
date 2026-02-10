@@ -9,6 +9,7 @@ export default function LandingHeroClient() {
   const { data: session, status } = useSession()
   const isAuthenticated = status === 'authenticated'
   const router = useRouter()
+  const [mounted, setMounted] = React.useState(false)
 
   const [welcome] = React.useState(() => {
     try {
@@ -19,6 +20,10 @@ export default function LandingHeroClient() {
       return null
     }
   })
+
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const getDashboardPath = () => {
     const role = session?.user?.role
@@ -53,7 +58,7 @@ export default function LandingHeroClient() {
         <p className="text-xl sm:text-2xl text-gray-600 leading-relaxed font-normal max-w-2xl mx-auto">
           MonAlo is a quiet digital space for learning, craft, and thoughtful work — built to feel human, not hurried.
         </p>
-        {welcome && (
+        {mounted && welcome && (
           <p className="mt-4 text-md text-gray-700 italic max-w-2xl mx-auto">{welcome}</p>
         )}
       </div>
