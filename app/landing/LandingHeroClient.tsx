@@ -1,23 +1,28 @@
 "use client";
-import React from 'react'
-import welcomeMessages from '../../welcomeMessages.json'
-import Link from 'next/link'
-import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+
+import React, { useEffect, useState } from "react";
+import welcomeMessages from "../../welcomeMessages.json";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 export default function LandingHeroClient() {
-  const { data: session, status } = useSession()
-  const isAuthenticated = status === 'authenticated'
-  const router = useRouter()
+  const { data: session, status } = useSession();
+  const isAuthenticated = status === "authenticated";
+  const router = useRouter();
 
-  const [welcome] = React.useState(() => {
+  // Set welcome only after mount so server and client render the same (avoids hydration mismatch)
+  const [welcome, setWelcome] = useState<string | null>(null);
+  useEffect(() => {
     try {
-      if (!Array.isArray(welcomeMessages) || welcomeMessages.length === 0) return null
-      return welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)]
+      if (!Array.isArray(welcomeMessages) || welcomeMessages.length === 0) return;
+      const message =
+        welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+      setWelcome(message);
     } catch {
-      return null
+      // ignore
     }
-  })
+  }, []);
 
   const getDashboardPath = () => {
     const role = session?.user?.role
@@ -57,14 +62,20 @@ export default function LandingHeroClient() {
         )}
       </div>
 
-      {/* Primary CTA + Secondary Link */}
-      <div className="flex flex-col sm:flex-row items-start gap-6 pt-8 justify-center">
-        <Link href="/courses">
-          <button className="px-8 py-3 bg-purple-500 hover:bg-purple-600 text-white rounded-md">Explore MonAlo</button>
+      {/* Primary CTA + Secondary CTA */}
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-4 pt-8">
+        <Link
+          href="/home"
+          className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-gray-900 px-8 py-3 text-base font-medium text-white hover:bg-gray-800 transition-colors"
+        >
+          Explore MonAlo
         </Link>
-        <Link href="/home" className="flex items-center text-gray-600 hover:text-gray-900 transition-colors">
-          <span className="text-base font-normal">Learn how it works</span>
-          <span className="ml-2">→</span>
+        <Link
+          href="/how-it-works"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-8 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+        >
+          Learn how it works
+          <span aria-hidden>→</span>
         </Link>
       </div>
     </div>
