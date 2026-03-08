@@ -37,8 +37,9 @@ export default function LandingHeroClient() {
         <p className="text-lg text-gray-600">Continue where you left off.</p>
         <div className="pt-6">
           <button
+            type="button"
             onClick={() => router.push(getDashboardPath())}
-            className="px-8 py-3 bg-blue-600 text-white rounded-md"
+            className="px-8 py-3 bg-blue-600 text-white rounded-md cursor-pointer"
           >
             Continue to Dashboard
           </button>
@@ -64,16 +65,15 @@ export default function LandingHeroClient() {
 
       {/* Primary CTA + Secondary CTA */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-4 pt-8">
-        <button
-          type="button"
-          onClick={() => router.push("/home")}
-          className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-gray-900 px-8 py-3 text-base font-medium text-white hover:bg-gray-800 transition-colors"
+        <Link
+          href="/home"
+          className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-gray-900 px-8 py-3 text-base font-medium text-white hover:bg-gray-800 transition-colors cursor-pointer"
         >
           Explore MonAlo
-        </button>
+        </Link>
         <Link
           href="/how-it-works"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-8 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-8 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors cursor-pointer"
         >
           Learn how it works
           <span aria-hidden>→</span>
