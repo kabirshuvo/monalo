@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "Why MonAlo exists: a calm, safe space for children to learn and create. For guardians who want clarity, safety, and gentle progress.",
+};
 
 export default function AboutPage() {
   return (

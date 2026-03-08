@@ -4,11 +4,13 @@ import prisma from "app/lib/prisma";
 import AdminProductForm from "@/components/AdminProductForm";
 import AdminCourseForm from "@/components/AdminCourseForm";
 import AdminLessonForm from "@/components/AdminLessonForm";
+import AdminBlogForm from "@/components/AdminBlogForm";
 import AdminProductsTable, {
   type ProductRow,
 } from "@/components/AdminProductsTable";
 import AdminCoursesTable from "@/components/AdminCoursesTable";
 import AdminLessonsTable from "@/components/AdminLessonsTable";
+import AdminBlogTable, { type BlogPostRow } from "@/components/AdminBlogTable";
 import {
   Card,
   CardContent,
@@ -33,7 +35,7 @@ export default async function AdminPage() {
     );
   }
 
-  const [products, courses, lessons] = await Promise.all([
+  const [products, courses, lessons, blogPosts] = await Promise.all([
     prisma.product.findMany({
       orderBy: { createdAt: "desc" },
     }),
@@ -45,7 +47,18 @@ export default async function AdminPage() {
       orderBy: [{ courseId: "asc" }, { sortOrder: "asc" }],
       include: { course: true },
     }),
+    prisma.blogPost.findMany({
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
+
+  const blogPostRows: BlogPostRow[] = blogPosts.map((post) => ({
+    id: post.id,
+    title: post.title,
+    slug: post.slug,
+    content: post.content,
+    published: post.published,
+  }));
 
   const productRows: ProductRow[] = products.map((product) => {
     const metadata =
@@ -142,6 +155,30 @@ export default async function AdminPage() {
         </CardHeader>
         <CardContent>
           <AdminLessonsTable lessons={lessons} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Create blog post</CardTitle>
+          <CardDescription>
+            Add a new story or reflection for the blog.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AdminBlogForm />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Edit blog posts</CardTitle>
+          <CardDescription>
+            Update or delete blog posts.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AdminBlogTable posts={blogPostRows} />
         </CardContent>
       </Card>
     </main>

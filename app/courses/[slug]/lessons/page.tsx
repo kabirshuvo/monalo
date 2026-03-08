@@ -28,15 +28,16 @@ export default async function CourseLessonsPage({ params }: PageProps) {
         <main className="mx-auto max-w-3xl px-6 py-16">
           <Card>
             <CardHeader>
-              <CardTitle>Sign in required</CardTitle>
+              <CardTitle>Sign in to access your lessons</CardTitle>
               <CardDescription>
-                Please sign in to access your lessons.
+                Sign in with your account to see and continue your learning
+                progress.
               </CardDescription>
             </CardHeader>
             <CardFooter>
               <Link
-                href="/api/auth/signin"
-                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                href="/auth/signin"
+                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
               >
                 Sign in
               </Link>
@@ -59,9 +60,10 @@ export default async function CourseLessonsPage({ params }: PageProps) {
         <main className="mx-auto max-w-3xl px-6 py-16">
           <Card>
             <CardHeader>
-              <CardTitle>Course not found</CardTitle>
+              <CardTitle>We couldn't find that course</CardTitle>
               <CardDescription>
-                We could not find that course. Please try another one.
+                The course may have been moved or doesn't exist yet. Try choosing
+                another from the courses page.
               </CardDescription>
             </CardHeader>
             <CardFooter>
@@ -95,9 +97,10 @@ export default async function CourseLessonsPage({ params }: PageProps) {
         <main className="mx-auto max-w-3xl px-6 py-16">
           <Card>
             <CardHeader>
-              <CardTitle>Lessons coming soon</CardTitle>
+              <CardTitle>Lessons are on the way</CardTitle>
               <CardDescription>
-                This course is not ready yet. Please check back soon.
+                This course is still being prepared. Check back soon for new
+                lessons.
               </CardDescription>
             </CardHeader>
             <CardFooter>
@@ -131,17 +134,18 @@ export default async function CourseLessonsPage({ params }: PageProps) {
         <main className="mx-auto max-w-3xl px-6 py-16">
           <Card>
             <CardHeader>
-              <CardTitle>Access required</CardTitle>
+              <CardTitle>Enroll to access lessons</CardTitle>
               <CardDescription>
-                Purchase the course to access the lessons.
+                Purchase this course to unlock the lessons for you or your
+                child.
               </CardDescription>
             </CardHeader>
             <CardFooter>
               <Link
                 href={`/courses/${params.slug}`}
-                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
               >
-                View course details
+                View course and enroll
               </Link>
             </CardFooter>
           </Card>

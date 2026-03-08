@@ -15,7 +15,7 @@ export default function RegisterPage() {
         setProviders(p ?? null);
       })
       .catch(() => {
-        setError("Could not load registration options.");
+        setError("We couldn't load registration options. Please try again.");
       })
       .finally(() => {
         setLoading(false);
@@ -51,7 +51,7 @@ export default function RegisterPage() {
             <p className="text-center text-sm text-gray-500">Loading…</p>
           ) : error ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-              <p className="font-medium">Something went wrong</p>
+              <p className="font-medium">We ran into a small issue</p>
               <p className="mt-1">{error}</p>
               <Link href="/" className="mt-3 inline-block text-amber-700 underline">
                 Back to home

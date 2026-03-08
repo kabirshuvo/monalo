@@ -6,8 +6,11 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { Disclosure, Menu, Transition } from "@headlessui/react";
 
 const navLinks = [
-  { href: "/courses", label: "Browse Courses" },
-  { href: "/shop", label: "Shop" }
+  { href: "/courses", label: "Courses" },
+  { href: "/shop", label: "Shop" },
+  { href: "/blog", label: "Blog" },
+  { href: "/about", label: "About" },
+  { href: "/dashboard", label: "Dashboard" },
 ];
 
 export default function Navbar() {
@@ -19,13 +22,13 @@ export default function Navbar() {
     <Disclosure as="header" className="border-b border-slate-200 bg-white/80 backdrop-blur">
       {({ open }) => (
         <>
-          <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
+          <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
             <Link href="/" className="text-lg font-semibold text-slate-900">
-              Monalo
+              MonAlo
             </Link>
 
             <nav className="hidden items-center gap-6 text-sm text-slate-600 md:flex">
-              <ul className="flex items-center gap-6">
+              <ul className="flex items-center gap-5">
                 {navLinks.map((link) => (
                   <li key={link.href}>
                     <Link href={link.href} className="hover:text-slate-900">
@@ -35,20 +38,13 @@ export default function Navbar() {
                 ))}
               </ul>
 
-              <Link
-                href="/courses"
-                className="rounded-full bg-slate-900 px-5 py-2 text-xs font-medium text-white shadow-sm"
-              >
-                Browse Courses
-              </Link>
-
               {session ? (
                 <Menu as="div" className="relative">
-                  <Menu.Button className="flex items-center gap-2 rounded-full border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-700">
+                  <Menu.Button className="flex items-center gap-2 rounded-full border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[10px] font-semibold text-white">
                       {userInitial}
                     </span>
-                    <span className="max-w-[140px] truncate">{userLabel}</span>
+                    <span className="max-w-[120px] truncate">{userLabel}</span>
                   </Menu.Button>
                   <Transition
                     as={Fragment}
@@ -59,22 +55,32 @@ export default function Navbar() {
                     leaveFrom="opacity-100 translate-y-0"
                     leaveTo="opacity-0 translate-y-1"
                   >
-                    <Menu.Items className="absolute right-0 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-2 text-sm shadow-lg">
+                    <Menu.Items className="absolute right-0 z-10 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-lg focus:outline-none">
                       <div className="px-3 py-2 text-xs text-slate-500">
                         Signed in as
-                        <span className="block truncate text-slate-900">
+                        <span className="block truncate font-medium text-slate-900">
                           {userLabel}
                         </span>
                       </div>
                       <Menu.Item>
                         {({ active }) => (
+                          <Link
+                            href="/dashboard"
+                            className={`block rounded-lg px-3 py-2 text-sm ${
+                              active ? "bg-slate-100 text-slate-900" : "text-slate-700"
+                            }`}
+                          >
+                            Dashboard
+                          </Link>
+                        )}
+                      </Menu.Item>
+                      <Menu.Item>
+                        {({ active }) => (
                           <button
                             type="button"
                             onClick={() => signOut()}
-                            className={`w-full rounded-xl px-3 py-2 text-left text-xs font-medium ${
-                              active
-                                ? "bg-slate-900 text-white"
-                                : "text-slate-700"
+                            className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${
+                              active ? "bg-slate-100 text-slate-900" : "text-slate-700"
                             }`}
                           >
                             Sign out
@@ -85,20 +91,19 @@ export default function Navbar() {
                   </Transition>
                 </Menu>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => signIn()}
-                  className="text-xs font-medium text-slate-700 hover:text-slate-900"
+                <Link
+                  href="/auth/signin"
+                  className="rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
                 >
                   Sign in
-                </button>
+                </Link>
               )}
             </nav>
 
-            <div className="flex items-center gap-3 md:hidden">
+            <div className="flex items-center gap-2 md:hidden">
               <Disclosure.Button
-                className="inline-flex items-center justify-center rounded-full border border-slate-200 p-2 text-slate-700"
-                aria-label="Toggle navigation"
+                className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2.5 text-slate-700 hover:bg-slate-50"
+                aria-label="Open menu"
               >
                 <svg
                   className="h-5 w-5"
@@ -120,42 +125,48 @@ export default function Navbar() {
           </div>
 
           <Disclosure.Panel className="border-t border-slate-200 bg-white md:hidden">
-            <nav className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-6 text-sm text-slate-600">
-              <ul className="flex flex-col gap-3">
+            <nav className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
+              <ul className="flex flex-col gap-0.5">
                 {navLinks.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="block text-slate-700">
+                    <Link
+                      href={link.href}
+                      className="block rounded-lg px-4 py-3 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    >
                       {link.label}
                     </Link>
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/courses"
-                className="inline-flex w-fit rounded-full bg-slate-900 px-5 py-2 text-xs font-medium text-white"
-              >
-                Browse Courses
-              </Link>
-              {session ? (
-                <div className="rounded-2xl border border-slate-200 p-3 text-xs text-slate-500">
-                  <span className="block text-slate-900">{userLabel}</span>
-                  <button
-                    type="button"
-                    onClick={() => signOut()}
-                    className="mt-2 w-full rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white"
+              <div className="mt-2 border-t border-slate-100 pt-3">
+                {session ? (
+                  <>
+                    <p className="px-4 py-1 text-xs text-slate-500">
+                      Signed in as {userLabel}
+                    </p>
+                    <Link
+                      href="/dashboard"
+                      className="block rounded-lg px-4 py-3 text-slate-700 hover:bg-slate-50"
+                    >
+                      Dashboard
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => signOut()}
+                      className="block w-full rounded-lg px-4 py-3 text-left text-slate-700 hover:bg-slate-50"
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    href="/auth/signin"
+                    className="block rounded-lg bg-slate-900 px-4 py-3 text-center text-sm font-medium text-white hover:bg-slate-800"
                   >
-                    Sign out
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => signIn()}
-                  className="w-fit text-xs font-medium text-slate-700"
-                >
-                  Sign in
-                </button>
-              )}
+                    Sign in
+                  </Link>
+                )}
+              </div>
             </nav>
           </Disclosure.Panel>
         </>

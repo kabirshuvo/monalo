@@ -10,6 +10,13 @@ import {
   formatDateISO,
   formatDateTimeISO,
 } from "app/lib/format";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 type EntitlementWithProduct = Prisma.EntitlementGetPayload<{
   include: { product: true };
@@ -28,19 +35,24 @@ export default async function DashboardPage() {
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900">
         <Navbar />
-        <main className="mx-auto max-w-3xl px-6 py-16">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h1 className="text-2xl font-semibold">Sign in required</h1>
-            <p className="mt-2 text-sm text-slate-600">
-              You need to sign in to view your dashboard.
-            </p>
-            <Link
-              href="/api/auth/signin"
-              className="mt-4 inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-            >
-              Sign in
-            </Link>
-          </div>
+        <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Welcome back</CardTitle>
+              <CardDescription>
+                Sign in to see your learning progress, purchased courses, and
+                order history.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/auth/signin"
+                className="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+              >
+                Sign in
+              </Link>
+            </CardContent>
+          </Card>
         </main>
         <Footer />
       </div>
@@ -72,36 +84,36 @@ export default async function DashboardPage() {
     ];
 
   const productIds = entitlements
-    .map((entitlement) => entitlement.productId)
+    .map((e) => e.productId)
     .filter((id): id is string => Boolean(id));
 
-  const courses = productIds.length
-    ? await prisma.course.findMany({
-        where: { productId: { in: productIds } },
-        include: { lessons: { select: { id: true } } },
-      })
-    : [];
+  const courses =
+    productIds.length > 0
+      ? await prisma.course.findMany({
+          where: { productId: { in: productIds } },
+          include: { lessons: { select: { id: true } }, product: true },
+        })
+      : [];
 
-  const lessonIds = courses.flatMap((course) =>
-    course.lessons.map((lesson) => lesson.id)
-  );
+  const lessonIds = courses.flatMap((c) => c.lessons.map((l) => l.id));
+  const completions =
+    lessonIds.length > 0
+      ? await prisma.lessonCompletion.findMany({
+          where: { userId, lessonId: { in: lessonIds } },
+        })
+      : [];
 
-  const completions = lessonIds.length
-    ? await prisma.lessonCompletion.findMany({
-        where: { userId, lessonId: { in: lessonIds } },
-      })
-    : [];
-
-  const completedSet = new Set(completions.map((completion) => completion.lessonId));
+  const completedSet = new Set(completions.map((c) => c.lessonId));
   const progressByProduct = new Map(
     courses.map((course) => {
       const total = course.lessons.length;
-      const completed = course.lessons.filter((lesson) =>
-        completedSet.has(lesson.id)
-      ).length;
-
+      const completed = course.lessons.filter((l) => completedSet.has(l.id)).length;
       return [course.productId, { total, completed }];
     })
+  );
+
+  const productToCourseSlug = new Map(
+    courses.map((c) => [c.productId, c.slug])
   );
 
   const displayName = user?.name ?? user?.email ?? "there";
@@ -110,119 +122,145 @@ export default async function DashboardPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar />
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-12 sm:px-6">
         <header className="space-y-2">
           <h1 className="text-3xl font-semibold">Welcome, {displayName}</h1>
           <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-              Role: {roleLabel}
+              {roleLabel}
             </span>
             <span>
-              Points balance: <span className="font-medium">{user?.points ?? 0}</span>
+              Points: <span className="font-medium">{user?.points ?? 0}</span>
             </span>
           </div>
         </header>
 
         {roleLabel === "Admin" && (
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-medium">Admin overview</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Keep the platform calm and clear. Review products and learning
-              updates when you’re ready.
-            </p>
-            <Link href="/admin" className="mt-4 inline-flex text-sm font-medium text-slate-700">
-              Go to admin
-            </Link>
-          </section>
+          <Card>
+            <CardHeader>
+              <CardTitle>Admin</CardTitle>
+              <CardDescription>
+                Manage products, courses, lessons, and blog posts.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/admin"
+                className="text-sm font-medium text-slate-700 hover:text-slate-900"
+              >
+                Go to admin
+              </Link>
+            </CardContent>
+          </Card>
         )}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-medium">Your learning access</h2>
-          {entitlements.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-600">
-              No courses yet. When you enroll, they’ll appear here.
-            </p>
-          ) : (
-            <ul className="mt-4 divide-y divide-slate-200">
-              {entitlements.map((entitlement) => {
-                const entitlementDate =
-                  (entitlement as { grantedAt?: Date | string | null }).grantedAt ??
-                  entitlement.createdAt;
+        <Card>
+          <CardHeader>
+            <CardTitle>Your purchased courses</CardTitle>
+            <CardDescription>
+              Courses you or your child have access to. Start or continue
+              lessons anytime.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {entitlements.length === 0 ? (
+              <p className="text-sm text-slate-600">
+                No courses yet. When you enroll in a course, it will appear
+                here.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-200">
+                {entitlements.map((entitlement) => {
+                  const progress = progressByProduct.get(entitlement.productId);
+                  const total = progress?.total ?? 0;
+                  const completed = progress?.completed ?? 0;
+                  const courseSlug = productToCourseSlug.get(entitlement.productId);
 
-                const progress = progressByProduct.get(entitlement.productId);
-                const progressLabel = progress
-                  ? `${progress.completed}/${progress.total} lessons completed`
-                  : "Lessons coming soon";
-                const courseSlug = entitlement.product?.slug;
+                  return (
+                    <li key={entitlement.id} className="py-4 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="font-medium text-slate-900">
+                            {entitlement.product?.name ?? "Course"}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            Added {formatDateISO(entitlement.createdAt)}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-600">
+                            Lesson progress: {completed} of {total} completed
+                          </p>
+                        </div>
+                        {courseSlug && (
+                          <Link
+                            href={`/courses/${courseSlug}/lessons`}
+                            className="shrink-0 text-sm font-medium text-slate-700 hover:text-slate-900"
+                          >
+                            {completed > 0 ? "Continue lessons" : "Start lessons"}
+                          </Link>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
 
-                return (
-                  <li key={entitlement.id} className="py-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+        <Card>
+          <CardHeader>
+            <CardTitle>Order history</CardTitle>
+            <CardDescription>
+              A record of your purchases. Each order confirms access to the
+              course or item.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {orders.length === 0 ? (
+              <p className="text-sm text-slate-600">
+                No orders yet. When you make a purchase, it will appear here.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {orders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="rounded-lg border border-slate-100 bg-slate-50/50 p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">
-                          {entitlement.product?.name ?? "Untitled"}
+                        <p className="font-medium text-slate-900">
+                          Purchase on {formatDateISO(order.createdAt)}
                         </p>
                         <p className="text-xs text-slate-500">
-                          Added {formatDateISO(entitlementDate)}
+                          {formatDateTimeISO(order.createdAt)}
                         </p>
-                        <p className="text-xs text-slate-600">{progressLabel}</p>
                       </div>
-                      {courseSlug && (
-                        <Link
-                          href={`/courses/${courseSlug}/lessons`}
-                          className="text-xs font-medium text-slate-700"
-                        >
-                          Start lessons
-                        </Link>
+                      <div className="text-right">
+                        <p className="font-medium text-slate-900">
+                          {formatCurrency(order.totalCents, order.currency)}
+                        </p>
+                        <p className="text-xs text-slate-500 capitalize">
+                          {order.status.toLowerCase()}
+                        </p>
+                      </div>
+                    </div>
+                    <ul className="mt-3 space-y-1 text-sm text-slate-700">
+                      {order.items.map(
+                        (item: OrderWithItemsAndProducts["items"][number]) => (
+                          <li key={item.id} className="flex justify-between">
+                            <span>{item.product?.name ?? "Item"}</span>
+                            <span>×{item.quantity ?? 1}</span>
+                          </li>
+                        )
                       )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-medium">Recent orders</h2>
-          {orders.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-600">
-              You have no orders yet.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-6">
-              {orders.map((order) => (
-                <div key={order.id} className="rounded-lg border border-slate-100 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">
-                        Order {order.id.slice(0, 8)}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {formatDateTimeISO(order.createdAt)}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-slate-900">
-                        {formatCurrency(order.totalCents, order.currency)}
-                      </p>
-                      <p className="text-xs text-slate-500">{order.status}</p>
-                    </div>
+                    </ul>
                   </div>
-                  <ul className="mt-3 space-y-2 text-sm text-slate-700">
-                    {order.items.map(
-                      (item: OrderWithItemsAndProducts["items"][number]) => (
-                      <li key={item.id} className="flex justify-between">
-                        <span>{item.product?.name ?? "Item"}</span>
-                        <span>x{item.quantity ?? 1}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </main>
       <Footer />
     </div>

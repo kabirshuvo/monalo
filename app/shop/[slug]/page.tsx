@@ -3,6 +3,15 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import prisma from "app/lib/prisma";
 import { formatCurrency } from "app/lib/format";
+import PurchaseButton from "@/components/PurchaseButton";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 type PageProps = {
   params: { slug: string };
@@ -94,9 +103,11 @@ const fallbackProducts = [
 export default async function ProductDetailPage({ params }: PageProps) {
   let product = null as
     | {
+        id: string;
         name: string;
         slug: string;
         description: string | null;
+        imageUrl?: string | null;
         priceCents: number;
         currency: string;
         metadata: unknown;
@@ -111,9 +122,12 @@ export default async function ProductDetailPage({ params }: PageProps) {
     product = null;
   }
 
+  const fromDb = !!product;
   if (!product) {
     product = fallbackProducts.find((item) => item.slug === params.slug) ?? null;
   }
+  // Fallback items don't have id; only DB products can be purchased
+  const canPurchase = fromDb && product && "id" in product && product.id;
 
   const metadata = (product?.metadata ?? {}) as Record<string, string>;
   const title = product?.name ?? "Artwork details";
@@ -139,40 +153,74 @@ export default async function ProductDetailPage({ params }: PageProps) {
           </section>
         ) : (
           <>
-            <section className="grid gap-10 lg:grid-cols-2">
-              <div className="aspect-[4/3] rounded-2xl bg-slate-100" />
+            <section className="grid gap-8 lg:grid-cols-2">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100">
+                {product.imageUrl ? (
+                  <img
+                    src={product.imageUrl}
+                    alt={title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-slate-400">
+                    <span className="text-sm">No image</span>
+                  </div>
+                )}
+              </div>
               <div className="space-y-4">
                 <h1 className="text-3xl font-semibold">{title}</h1>
                 <p className="text-sm text-slate-600">Made by {maker}</p>
                 <p className="text-lg font-medium text-slate-900">
                   {formatCurrency(product.priceCents, product.currency)}
                 </p>
-                <button className="mt-4 inline-flex items-center rounded-md bg-purple-600 px-6 py-3 text-sm font-medium text-white hover:bg-purple-700">
-                  Purchase with care
-                </button>
+                {canPurchase ? (
+                  <PurchaseButton
+                    productId={product.id}
+                    successPath="/dashboard?status=success"
+                    cancelPath={`/shop/${params.slug}`}
+                    label="Purchase with care"
+                  />
+                ) : (
+                  <p className="mt-4 text-sm text-slate-500">
+                    This piece isn’t available for purchase right now.
+                  </p>
+                )}
               </div>
             </section>
 
-            <section className="space-y-3">
-              <h2 className="text-2xl font-semibold">Story</h2>
-              <p className="text-slate-600">{story}</p>
-            </section>
+            <Card>
+              <CardHeader>
+                <CardTitle>Story</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-600">{story}</p>
+              </CardContent>
+            </Card>
 
-            <section className="space-y-3">
-              <h2 className="text-2xl font-semibold">Details</h2>
-              <ul className="space-y-2 text-sm text-slate-600">
-                <li>Materials: {metadata.materials ?? "Natural fibers and safe pigments"}</li>
-                <li>Origin: {metadata.origin ?? "Handmade in small batches"}</li>
-                <li>Size: {metadata.size ?? "Small, display-friendly"}</li>
-              </ul>
-            </section>
+            <Card>
+              <CardHeader>
+                <CardTitle>Details</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm text-slate-600">
+                  <li>
+                    Materials:{" "}
+                    {metadata.materials ?? "Natural fibers and safe pigments"}
+                  </li>
+                  <li>Origin: {metadata.origin ?? "Handmade in small batches"}</li>
+                  <li>Size: {metadata.size ?? "Small, display-friendly"}</li>
+                </ul>
+              </CardContent>
+            </Card>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
-              <p className="text-sm text-slate-600">
-                Each purchase helps sustain MonAlo’s learning platform, keeping
-                courses calm, accessible, and focused on children.
-              </p>
-            </section>
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-sm text-slate-600">
+                  Each purchase helps sustain MonAlo’s learning platform, keeping
+                  courses calm, accessible, and focused on children.
+                </p>
+              </CardContent>
+            </Card>
           </>
         )}
       </main>

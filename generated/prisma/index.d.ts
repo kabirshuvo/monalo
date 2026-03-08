@@ -6731,6 +6731,7 @@ export namespace Prisma {
     name: string | null
     slug: string | null
     description: string | null
+    imageUrl: string | null
     priceCents: number | null
     currency: string | null
     createdAt: Date | null
@@ -6742,6 +6743,7 @@ export namespace Prisma {
     name: string | null
     slug: string | null
     description: string | null
+    imageUrl: string | null
     priceCents: number | null
     currency: string | null
     createdAt: Date | null
@@ -6753,6 +6755,7 @@ export namespace Prisma {
     name: number
     slug: number
     description: number
+    imageUrl: number
     priceCents: number
     currency: number
     metadata: number
@@ -6775,6 +6778,7 @@ export namespace Prisma {
     name?: true
     slug?: true
     description?: true
+    imageUrl?: true
     priceCents?: true
     currency?: true
     createdAt?: true
@@ -6786,6 +6790,7 @@ export namespace Prisma {
     name?: true
     slug?: true
     description?: true
+    imageUrl?: true
     priceCents?: true
     currency?: true
     createdAt?: true
@@ -6797,6 +6802,7 @@ export namespace Prisma {
     name?: true
     slug?: true
     description?: true
+    imageUrl?: true
     priceCents?: true
     currency?: true
     metadata?: true
@@ -6896,6 +6902,7 @@ export namespace Prisma {
     name: string
     slug: string
     description: string | null
+    imageUrl: string | null
     priceCents: number
     currency: string
     metadata: JsonValue | null
@@ -6927,6 +6934,7 @@ export namespace Prisma {
     name?: boolean
     slug?: boolean
     description?: boolean
+    imageUrl?: boolean
     priceCents?: boolean
     currency?: boolean
     metadata?: boolean
@@ -6944,6 +6952,7 @@ export namespace Prisma {
     name?: boolean
     slug?: boolean
     description?: boolean
+    imageUrl?: boolean
     priceCents?: boolean
     currency?: boolean
     metadata?: boolean
@@ -6956,6 +6965,7 @@ export namespace Prisma {
     name?: boolean
     slug?: boolean
     description?: boolean
+    imageUrl?: boolean
     priceCents?: boolean
     currency?: boolean
     metadata?: boolean
@@ -6968,6 +6978,7 @@ export namespace Prisma {
     name?: boolean
     slug?: boolean
     description?: boolean
+    imageUrl?: boolean
     priceCents?: boolean
     currency?: boolean
     metadata?: boolean
@@ -6975,7 +6986,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "description" | "priceCents" | "currency" | "metadata" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "description" | "imageUrl" | "priceCents" | "currency" | "metadata" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
   export type ProductInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     orderItems?: boolean | Product$orderItemsArgs<ExtArgs>
     entitlements?: boolean | Product$entitlementsArgs<ExtArgs>
@@ -6999,6 +7010,7 @@ export namespace Prisma {
       name: string
       slug: string
       description: string | null
+      imageUrl: string | null
       priceCents: number
       currency: string
       metadata: Prisma.JsonValue | null
@@ -7435,6 +7447,7 @@ export namespace Prisma {
     readonly name: FieldRef<"Product", 'String'>
     readonly slug: FieldRef<"Product", 'String'>
     readonly description: FieldRef<"Product", 'String'>
+    readonly imageUrl: FieldRef<"Product", 'String'>
     readonly priceCents: FieldRef<"Product", 'Int'>
     readonly currency: FieldRef<"Product", 'String'>
     readonly metadata: FieldRef<"Product", 'Json'>
@@ -16952,6 +16965,7 @@ export namespace Prisma {
     name: 'name',
     slug: 'slug',
     description: 'description',
+    imageUrl: 'imageUrl',
     priceCents: 'priceCents',
     currency: 'currency',
     metadata: 'metadata',
@@ -17497,6 +17511,7 @@ export namespace Prisma {
     name?: StringFilter<"Product"> | string
     slug?: StringFilter<"Product"> | string
     description?: StringNullableFilter<"Product"> | string | null
+    imageUrl?: StringNullableFilter<"Product"> | string | null
     priceCents?: IntFilter<"Product"> | number
     currency?: StringFilter<"Product"> | string
     metadata?: JsonNullableFilter<"Product">
@@ -17513,6 +17528,7 @@ export namespace Prisma {
     name?: SortOrder
     slug?: SortOrder
     description?: SortOrderInput | SortOrder
+    imageUrl?: SortOrderInput | SortOrder
     priceCents?: SortOrder
     currency?: SortOrder
     metadata?: SortOrderInput | SortOrder
@@ -17532,6 +17548,7 @@ export namespace Prisma {
     NOT?: ProductWhereInput | ProductWhereInput[]
     name?: StringFilter<"Product"> | string
     description?: StringNullableFilter<"Product"> | string | null
+    imageUrl?: StringNullableFilter<"Product"> | string | null
     priceCents?: IntFilter<"Product"> | number
     currency?: StringFilter<"Product"> | string
     metadata?: JsonNullableFilter<"Product">
@@ -17548,6 +17565,7 @@ export namespace Prisma {
     name?: SortOrder
     slug?: SortOrder
     description?: SortOrderInput | SortOrder
+    imageUrl?: SortOrderInput | SortOrder
     priceCents?: SortOrder
     currency?: SortOrder
     metadata?: SortOrderInput | SortOrder
@@ -17568,6 +17586,7 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Product"> | string
     slug?: StringWithAggregatesFilter<"Product"> | string
     description?: StringNullableWithAggregatesFilter<"Product"> | string | null
+    imageUrl?: StringNullableWithAggregatesFilter<"Product"> | string | null
     priceCents?: IntWithAggregatesFilter<"Product"> | number
     currency?: StringWithAggregatesFilter<"Product"> | string
     metadata?: JsonNullableWithAggregatesFilter<"Product">
@@ -18414,6 +18433,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -18430,6 +18450,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -18446,6 +18467,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -18462,6 +18484,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -18478,6 +18501,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -18490,6 +18514,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -18502,6 +18527,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -19480,6 +19506,7 @@ export namespace Prisma {
     name?: SortOrder
     slug?: SortOrder
     description?: SortOrder
+    imageUrl?: SortOrder
     priceCents?: SortOrder
     currency?: SortOrder
     metadata?: SortOrder
@@ -19496,6 +19523,7 @@ export namespace Prisma {
     name?: SortOrder
     slug?: SortOrder
     description?: SortOrder
+    imageUrl?: SortOrder
     priceCents?: SortOrder
     currency?: SortOrder
     createdAt?: SortOrder
@@ -19507,6 +19535,7 @@ export namespace Prisma {
     name?: SortOrder
     slug?: SortOrder
     description?: SortOrder
+    imageUrl?: SortOrder
     priceCents?: SortOrder
     currency?: SortOrder
     createdAt?: SortOrder
@@ -21711,6 +21740,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -21726,6 +21756,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -21789,6 +21820,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -21804,6 +21836,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22240,6 +22273,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22255,6 +22289,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22319,6 +22354,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22334,6 +22370,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22386,6 +22423,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22401,6 +22439,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22475,6 +22514,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22490,6 +22530,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22622,6 +22663,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22637,6 +22679,7 @@ export namespace Prisma {
     name: string
     slug: string
     description?: string | null
+    imageUrl?: string | null
     priceCents: number
     currency?: string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22711,6 +22754,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
@@ -22726,6 +22770,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     priceCents?: IntFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue

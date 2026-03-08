@@ -7,6 +7,8 @@ type PurchaseButtonProps = {
   productId: string;
   successPath?: string;
   cancelPath?: string;
+  /** Button label when idle (e.g. "Enroll with Stripe" or "Purchase with care") */
+  label?: string;
 };
 
 type Status = "idle" | "loading" | "error";
@@ -15,6 +17,7 @@ export default function PurchaseButton({
   productId,
   successPath = "/dashboard?status=success",
   cancelPath,
+  label = "Enroll with Stripe",
 }: PurchaseButtonProps) {
   const [status, setStatus] = useState<Status>("idle");
 
@@ -56,11 +59,11 @@ export default function PurchaseButton({
   return (
     <div className="flex flex-col items-start gap-2">
       <Button onClick={handleCheckout} disabled={status === "loading"}>
-        {status === "loading" ? "Redirecting..." : "Enroll with Stripe"}
+        {status === "loading" ? "Taking you to checkout…" : label}
       </Button>
       {status === "error" && (
-        <p className="text-sm text-red-600">
-          Something went wrong. Please try again.
+        <p className="text-sm text-slate-600">
+          We couldn't complete that. Please check your connection and try again.
         </p>
       )}
     </div>

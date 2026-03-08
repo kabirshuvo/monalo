@@ -34,10 +34,10 @@ function ErrorContent() {
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
         <div className="w-full max-w-md space-y-6">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-6">
-            <h1 className="text-lg font-semibold text-amber-900">Sign-in error</h1>
+            <h1 className="text-lg font-semibold text-amber-900">Something went wrong</h1>
             <p className="mt-2 text-sm text-amber-800">{message}</p>
             <p className="mt-3 text-xs text-amber-700">
-              Error code: <code className="rounded bg-amber-100 px-1">{error}</code>
+              Reference: <code className="rounded bg-amber-100 px-1">{error}</code>
             </p>
           </div>
 

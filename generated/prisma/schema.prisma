@@ -85,6 +85,7 @@ model Product {
   name        String
   slug        String   @unique
   description String?
+  imageUrl    String?
   priceCents  Int
   currency    String   @default("usd")
   metadata    Json?

@@ -163,6 +163,7 @@ exports.Prisma.ProductScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   description: 'description',
+  imageUrl: 'imageUrl',
   priceCents: 'priceCents',
   currency: 'currency',
   metadata: 'metadata',
