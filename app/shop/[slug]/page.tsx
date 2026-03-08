@@ -103,7 +103,7 @@ const fallbackProducts = [
 export default async function ProductDetailPage({ params }: PageProps) {
   let product = null as
     | {
-        id: string;
+        id?: string;
         name: string;
         slug: string;
         description: string | null;
@@ -175,7 +175,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 </p>
                 {canPurchase ? (
                   <PurchaseButton
-                    productId={product.id}
+                    productId={product.id!}
                     successPath="/dashboard?status=success"
                     cancelPath={`/shop/${params.slug}`}
                     label="Purchase with care"
