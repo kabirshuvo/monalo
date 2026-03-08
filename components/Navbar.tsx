@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment } from "react";
-import { signIn, signOut, useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { Disclosure, Menu, Transition } from "@headlessui/react";
 
 const navLinks = [
@@ -91,12 +91,20 @@ export default function Navbar() {
                   </Transition>
                 </Menu>
               ) : (
-                <Link
-                  href="/auth/signin"
-                  className="rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
-                >
-                  Sign in
-                </Link>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/auth/signin"
+                    className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    className="rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+                  >
+                    Get started
+                  </Link>
+                </div>
               )}
             </nav>
 
@@ -159,12 +167,20 @@ export default function Navbar() {
                     </button>
                   </>
                 ) : (
-                  <Link
-                    href="/auth/signin"
-                    className="block rounded-lg bg-slate-900 px-4 py-3 text-center text-sm font-medium text-white hover:bg-slate-800"
-                  >
-                    Sign in
-                  </Link>
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      href="/auth/signin"
+                      className="block rounded-lg border border-slate-200 px-4 py-3 text-center text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      href="/auth/register"
+                      className="block rounded-lg bg-slate-900 px-4 py-3 text-center text-sm font-medium text-white hover:bg-slate-800"
+                    >
+                      Get started
+                    </Link>
+                  </div>
                 )}
               </div>
             </nav>
