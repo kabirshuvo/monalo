@@ -64,12 +64,13 @@ export default function LandingHeroClient() {
 
       {/* Primary CTA + Secondary CTA */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-4 pt-8">
-        <Link
-          href="/home"
+        <button
+          type="button"
+          onClick={() => router.push("/home")}
           className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-gray-900 px-8 py-3 text-base font-medium text-white hover:bg-gray-800 transition-colors"
         >
           Explore MonAlo
-        </Link>
+        </button>
         <Link
           href="/how-it-works"
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-8 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
